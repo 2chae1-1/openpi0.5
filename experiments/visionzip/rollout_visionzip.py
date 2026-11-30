@@ -203,6 +203,12 @@ def main():
     parser.add_argument("--init-id", type=int, default=0)
     parser.add_argument("--seed", type=int, default=123)
     parser.add_argument("--port", type=int, default=18765)
+    parser.add_argument(
+        "--modes",
+        nargs="+",
+        choices=("dense", "merge128"),
+        default=["dense", "merge128"],
+    )
     args = parser.parse_args()
 
     client = WebsocketClientPolicy("127.0.0.1", args.port)
@@ -229,7 +235,7 @@ def main():
     print("결과 폴더:", out, flush=True)
 
     results = []
-    for mode in ("dense", "merge128"):
+    for mode in args.modes:
         results.append(
             run_episode(args, mode, suite, example, client, out)
         )
@@ -238,7 +244,7 @@ def main():
             "completed_pairs": int(len(results) == 2),
         })
 
-    print("\n===== 두 조건 rollout 완료 =====")
+    print("\n===== 요청한 조건 rollout 완료 =====")
     for result in results:
         timing = result["timing"]["policy_infer_ms"]
         print(
